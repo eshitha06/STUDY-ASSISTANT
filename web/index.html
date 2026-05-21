@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>StudyMind AI</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-primary":"#002f68","surface-container-lowest":"#0d0e11","background":"#121316","on-surface-variant":"#c2c6d5","on-primary-container":"#00285b","on-background":"#e3e2e6","primary-fixed-dim":"#acc7ff","surface-container-low":"#1b1b1f","primary-fixed":"#d7e2ff","surface":"#121316","surface-dim":"#121316","surface-container-highest":"#343538","outline":"#8c909e","tertiary":"#f9bc45","secondary-container":"#02ca7e","primary-container":"#4e8ffa","on-secondary":"#003920","surface-container-high":"#292a2d","surface-container":"#1f1f23","primary":"#acc7ff","outline-variant":"#424753","on-primary-fixed":"#001a40","surface-variant":"#343538","secondary-fixed":"#5ffeac","error-container":"#93000a","error":"#ffb4ab","secondary":"#42e797","on-surface":"#e3e2e6","on-tertiary":"#422d00","secondary-fixed-dim":"#3ae192","tertiary-fixed-dim":"#f9bc45","on-tertiary-fixed":"#271900","on-secondary-container":"#004e2e","on-secondary-fixed":"#002110","on-tertiary-container":"#392600","on-error-container":"#ffdad6","tertiary-container":"#bc8708","on-error":"#690005","inverse-surface":"#e3e2e6","surface-bright":"#38393d","inverse-primary":"#005bbf","inverse-on-surface":"#2f3034","surface-tint":"#acc7ff","on-primary-fixed-variant":"#004492","on-secondary-fixed-variant":"#005230","on-tertiary-fixed-variant":"#5e4200","tertiary-fixed":"#ffdea8","on-secondary":"#003920","on-primary":"#002f68","secondary-container":"#02ca7e"},borderRadius:{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},fontFamily:{headline:["Space Grotesk"],body:["Manrope"],label:["Space Grotesk"]}}}}
+</script>
+<style>
+body{background-color:#08090C;font-family:'Manrope',sans-serif;color:#e3e2e6;min-height:100dvh}
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 24;vertical-align:middle}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#0d0e11}::-webkit-scrollbar-thumb{background:#292a2d;border-radius:10px}
+.page-section{display:none}.page-section.active{display:block}
+.nav-link{transition:all .2s;border-left:3px solid transparent}
+.nav-link.active{color:white!important;border-left-color:#2DD98B!important;background:transparent}
+.wave-bar{display:inline-block;width:3px;background:#42e797;border-radius:2px;margin:0 1px;animation:wave .8s ease-in-out infinite}
+.wave-bar:nth-child(2){animation-delay:.1s}.wave-bar:nth-child(3){animation-delay:.2s}.wave-bar:nth-child(4){animation-delay:.15s}.wave-bar:nth-child(5){animation-delay:.05s}
+@keyframes wave{0%,100%{height:4px}50%{height:14px}}
+.pulse-dot{animation:pdot 1.5s infinite}
+@keyframes pdot{0%{box-shadow:0 0 0 0 rgba(66,231,151,.5)}70%{box-shadow:0 0 0 8px rgba(66,231,151,0)}100%{box-shadow:0 0 0 0 rgba(66,231,151,0)}}
+.modal-bd{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(4px);z-index:200;align-items:center;justify-content:center}
+.modal-bd.open{display:flex}
+.modal-box{background:#1b1b1f;border:1px solid #424753;border-radius:1.5rem;padding:2rem;width:480px;max-width:95vw;max-height:90vh;overflow-y:auto;animation:min .2s ease}
+@keyframes min{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.sm-inp{width:100%;background:#292a2d;border:1px solid #424753;color:#e3e2e6;border-radius:.5rem;padding:.6rem .85rem;font-family:'Manrope',sans-serif;font-size:.85rem;outline:none;transition:border-color .2s}
+.sm-inp:focus{border-color:#acc7ff;box-shadow:0 0 0 3px rgba(172,199,255,.15)}.sm-inp::placeholder{color:#8c909e}select.sm-inp{cursor:pointer}
+.toast-wrap{position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:flex;flex-direction:column;gap:.5rem;pointer-events:none}
+.toast{background:#1b1b1f;border:1px solid #424753;border-radius:.5rem;padding:.7rem 1rem;font-size:.8rem;color:#e3e2e6;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:tin .25s ease;pointer-events:auto;min-width:220px}
+@keyframes tin{from{opacity:0;transform:translateX(20px)}}
+.acad-tab.tab-active .tab-line{transform:scaleX(1)}.acad-tab .tab-line{transition:transform .2s;transform-origin:left}
+
+/* ── Sound ripple feedback ── */
+.sfx-btn { position:relative; overflow:hidden; }
+.sfx-btn::after {
+  content:''; position:absolute; inset:0; border-radius:inherit;
+  background:rgba(255,255,255,0.08); transform:scale(0); opacity:0;
+  transition:transform .25s ease, opacity .25s ease; pointer-events:none;
+}
+.sfx-btn:active::after { transform:scale(1); opacity:1; }
+</style>
+</head>
+<body class="flex min-h-screen overflow-x-hidden">
+
+<!-- SIDEBAR -->
+<aside class="w-[280px] h-screen fixed left-0 top-0 bg-[#0d0e11] flex flex-col py-8 px-5 shadow-[40px_0_40px_-20px_rgba(13,14,17,0.15)] z-50">
+  <div class="mb-10">
+    <h1 class="text-2xl font-bold tracking-tighter text-[#4B8CF7] font-headline">StudyMind AI</h1>
+    <p class="text-[10px] text-outline uppercase tracking-widest mt-1">Your Cognitive Companion</p>
+  </div>
+  <nav class="flex-1 flex flex-col gap-1" id="main-nav">
+    <a class="nav-link flex items-center gap-3 py-3 px-4 rounded-xl text-gray-500 hover:text-white font-headline tracking-wider uppercase text-[11px] font-bold cursor-pointer" data-page="dashboard"><span class="material-symbols-outlined text-base">dashboard</span>Dashboard</a>
+    <a class="nav-link flex items-center gap-3 py-3 px-4 rounded-xl text-gray-500 hover:text-white font-headline tracking-wider uppercase text-[11px] font-bold cursor-pointer" data-page="academic"><span class="material-symbols-outlined text-base">school</span>Academic Manager</a>
+    <a class="nav-link flex items-center gap-3 py-3 px-4 rounded-xl text-gray-500 hover:text-white font-headline tracking-wider uppercase text-[11px] font-bold cursor-pointer" data-page="commands"><span class="material-symbols-outlined text-base">terminal</span>Command Center</a>
+    <a class="nav-link flex items-center gap-3 py-3 px-4 rounded-xl text-gray-500 hover:text-white font-headline tracking-wider uppercase text-[11px] font-bold cursor-pointer" data-page="voices"><span class="material-symbols-outlined text-base">settings_voice</span>Voice Settings</a>
+    <a class="nav-link flex items-center gap-3 py-3 px-4 rounded-xl text-gray-500 hover:text-white font-headline tracking-wider uppercase text-[11px] font-bold cursor-pointer" data-page="profile"><span class="material-symbols-outlined text-base">person</span>Profile</a>
+    <a class="nav-link flex items-center gap-3 py-3 px-4 rounded-xl text-gray-500 hover:text-white font-headline tracking-wider uppercase text-[11px] font-bold cursor-pointer" data-page="history"><span class="material-symbols-outlined text-base">history</span>Session History</a>
+  </nav>
+  <!-- Session widget -->
+  <div class="pt-5 border-t border-outline-variant/20">
+    <div id="w-start">
+      <p class="text-[10px] uppercase tracking-widest text-outline font-bold mb-2">Quick Start</p>
+      <select id="ss-subj" class="sm-inp mb-2"><option value="">General Study</option></select>
+      <button onclick="startSession()" class="w-full py-2.5 rounded-xl bg-[#4B8CF7] text-white font-headline font-bold text-sm uppercase tracking-widest hover:shadow-[0_0_15px_rgba(75,140,247,.4)] transition-all">&#9654; Start Session</button>
+    </div>
+    <div id="w-live" style="display:none">
+      <div class="bg-surface-container p-4 rounded-2xl">
+        <div class="flex items-center gap-2 mb-1"><span class="w-2 h-2 rounded-full bg-secondary pulse-dot"></span><span class="text-[10px] text-secondary uppercase tracking-widest font-bold">Live</span></div>
+        <div class="text-3xl font-bold font-headline text-white" id="s-clock">00:00</div>
+        <div class="text-xs text-outline mt-0.5" id="s-subj">General Study</div>
+        <div class="flex gap-2 mt-3">
+          <button id="pause-btn" onclick="togglePause()" class="flex-1 py-2 rounded-lg bg-surface-container-high text-white text-xs font-bold font-headline border border-outline-variant/20 hover:border-secondary/40 transition-all">&#9208; Break</button>
+          <button onclick="endSession()" class="flex-1 py-2 rounded-lg bg-error/20 text-error text-xs font-bold font-headline border border-error/30 hover:bg-error hover:text-white transition-all">&#9209; End</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- TOPBAR -->
+<header class="fixed top-4 right-4 left-[296px] rounded-2xl h-16 bg-[#1b1b1f]/85 backdrop-blur-xl flex items-center justify-between px-6 shadow-2xl shadow-black/20 z-40">
+  <h2 class="font-headline text-xl font-bold text-[#4B8CF7]" id="page-title">Dashboard</h2>
+  <div class="flex items-center gap-2">
+    <div class="flex items-center gap-2 bg-surface-container-high/70 px-3 py-1.5 rounded-full border border-outline-variant/20">
+      <span id="ei">&#128528;</span>
+      <span id="el" class="text-xs font-headline text-on-surface-variant">neutral</span>
+      <span id="ec" class="text-[10px] text-outline"></span>
+    </div>
+    <button id="emotion-toggle-btn" onclick="toggleEmotion()" class="px-3 py-1.5 rounded-full border border-outline-variant/30 text-[11px] font-headline font-bold text-outline hover:text-white hover:border-secondary/60 transition-all uppercase tracking-widest">&#128065; Emotion</button>
+    <button id="voice-toggle-btn" onclick="toggleVoiceInput()" class="px-3 py-1.5 rounded-full border border-[#4B8CF7]/40 text-[11px] font-headline font-bold text-[#4B8CF7] hover:bg-[#4B8CF7] hover:text-white transition-all uppercase tracking-widest">&#127897; Voice</button>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="flex-1 ml-[280px] pt-24 min-h-screen">
+
+<!-- DASHBOARD -->
+<div class="page-section active px-10 py-6" id="page-dashboard">
+  <div id="ai-box" class="hidden mb-6 p-5 rounded-2xl border-l-4 border-[#acc7ff] bg-[#acc7ff]/8 border border-[#acc7ff]/20">
+    <p class="text-[10px] font-headline uppercase tracking-widest text-primary mb-1">&#11041; AI Suggestion</p>
+    <p id="sug-text" class="text-sm leading-relaxed"></p>
+  </div>
+  <div class="grid grid-cols-4 gap-5 mb-8">
+    <div class="bg-surface-container-low p-5 rounded-3xl hover:bg-surface-container-high transition-colors">
+      <div class="flex justify-between items-start mb-3"><span class="material-symbols-outlined text-secondary">timer</span><span class="text-[10px] font-headline uppercase tracking-widest text-outline">Today</span></div>
+      <h3 class="text-3xl font-headline font-bold" id="d-time">0m</h3><p class="text-xs text-secondary-fixed-dim mt-1" id="d-sess">0 sessions</p>
+    </div>
+    <div class="bg-surface-container-low p-5 rounded-3xl hover:bg-surface-container-high transition-colors">
+      <div class="flex justify-between items-start mb-3"><span class="material-symbols-outlined text-primary-container">assignment</span><span class="text-[10px] font-headline uppercase tracking-widest text-outline">Active</span></div>
+      <h3 class="text-3xl font-headline font-bold" id="d-asgn">-</h3><p class="text-xs mt-1" id="d-ovd">0 overdue</p>
+    </div>
+    <div class="bg-surface-container-low p-5 rounded-3xl hover:bg-surface-container-high transition-colors">
+      <div class="flex justify-between items-start mb-3"><span class="material-symbols-outlined text-tertiary">event</span><span class="text-[10px] font-headline uppercase tracking-widest text-outline">Days Left</span></div>
+      <h3 class="text-3xl font-headline font-bold" id="d-exam">-</h3><p class="text-xs text-tertiary-fixed-dim mt-1" id="d-exsub">No exams</p>
+    </div>
+    <div class="bg-surface-container-low p-5 rounded-3xl hover:bg-surface-container-high transition-colors">
+      <div class="flex justify-between items-start mb-3"><span class="material-symbols-outlined text-error">warning</span><span class="text-[10px] font-headline uppercase tracking-widest text-outline">Priority</span></div>
+      <h3 class="text-3xl font-headline font-bold" id="d-tops">-</h3><p class="text-xs text-error mt-1">Pending Topics</p>
+    </div>
+  </div>
+  <div class="grid grid-cols-12 gap-6">
+    <div class="col-span-8 space-y-8">
+      <section>
+        <h2 class="text-4xl font-headline font-bold tracking-tighter italic mb-5">Progress Matrix</h2>
+        <div id="sub-prog" class="grid grid-cols-2 gap-x-10 gap-y-6"><p class="text-outline text-sm col-span-2">No subjects yet.</p></div>
+      </section>
+      <section>
+        <h2 class="text-2xl font-headline font-bold mb-4">Upcoming Exams</h2>
+        <div id="d-exams" class="space-y-3"><p class="text-outline text-sm">No upcoming exams.</p></div>
+      </section>
+    </div>
+    <div class="col-span-4 space-y-6">
+      <section>
+        <h2 class="text-2xl font-headline font-bold mb-4">Assignments</h2>
+        <div id="d-assigns" class="space-y-3"><p class="text-outline text-sm">No pending assignments.</p></div>
+      </section>
+      <section>
+        <h2 class="text-2xl font-headline font-bold mb-4">Activity</h2>
+        <div id="act-log"><p class="text-outline text-sm">No activity yet.</p></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ACADEMIC -->
+<div class="page-section px-10 py-6" id="page-academic">
+  <div class="flex justify-between items-end mb-8">
+    <div>
+      <span class="font-label text-secondary uppercase tracking-[.3em] text-[10px] font-bold mb-2 block">Central Nexus</span>
+      <h2 class="font-headline text-5xl font-bold text-white tracking-tighter mb-2">Academic Manager</h2>
+      <p class="text-on-surface-variant text-base max-w-lg">Manage subjects, topics, assignments and exams.</p>
+    </div>
+    <div class="flex gap-2 flex-wrap justify-end">
+      <button onclick="openModal('m-subj')" class="px-4 py-2 bg-surface-container-high rounded-xl text-white text-xs font-headline font-bold border border-outline-variant/20 hover:border-secondary/40 transition-all">+ Subject</button>
+      <button onclick="openModal('m-topic')" class="px-4 py-2 bg-surface-container-high rounded-xl text-white text-xs font-headline font-bold border border-outline-variant/20 hover:border-primary/40 transition-all">+ Topic</button>
+      <button onclick="openModal('m-assign')" class="px-4 py-2 bg-surface-container-high rounded-xl text-white text-xs font-headline font-bold border border-outline-variant/20 hover:border-tertiary/40 transition-all">+ Assignment</button>
+      <button onclick="openModal('m-exam')" class="px-4 py-2 bg-surface-container-high rounded-xl text-white text-xs font-headline font-bold border border-outline-variant/20 hover:border-error/40 transition-all">+ Exam</button>
+      <button onclick="seedData()" class="px-4 py-2 bg-secondary/10 rounded-xl text-secondary text-xs font-headline font-bold border border-secondary/20 hover:bg-secondary/20 transition-all">&#127807; Demo</button>
+    </div>
+  </div>
+  <div class="flex items-center gap-8 mb-7 border-b border-outline-variant/20">
+    <button class="acad-tab tab-active group relative py-3" onclick="openAcadTab(this,'at-topics')">
+      <span class="font-headline text-xl font-bold text-white">Topics</span>
+      <div class="tab-line absolute bottom-0 left-0 w-full h-0.5 bg-primary scale-x-100"></div>
+    </button>
+    <button class="acad-tab group relative py-3" onclick="openAcadTab(this,'at-assigns')">
+      <span class="font-headline text-xl font-bold text-outline group-hover:text-white transition-colors">Assignments</span>
+      <div class="tab-line absolute bottom-0 left-0 w-full h-0.5 bg-primary scale-x-0"></div>
+    </button>
+    <button class="acad-tab group relative py-3" onclick="openAcadTab(this,'at-exams')">
+      <span class="font-headline text-xl font-bold text-outline group-hover:text-white transition-colors">Exams</span>
+      <div class="tab-line absolute bottom-0 left-0 w-full h-0.5 bg-primary scale-x-0"></div>
+    </button>
+    <button class="acad-tab group relative py-3" onclick="openAcadTab(this,'at-subjs')">
+      <span class="font-headline text-xl font-bold text-outline group-hover:text-white transition-colors">Subjects</span>
+      <div class="tab-line absolute bottom-0 left-0 w-full h-0.5 bg-primary scale-x-0"></div>
+    </button>
+  </div>
+  <div id="at-topics" class="acad-panel space-y-4"><p class="text-outline">Loading...</p></div>
+  <div id="at-assigns" class="acad-panel hidden space-y-4"></div>
+  <div id="at-exams" class="acad-panel hidden space-y-4"></div>
+  <div id="at-subjs" class="acad-panel hidden space-y-4"></div>
+</div>
+
+<!-- COMMANDS -->
+<div class="page-section px-10 py-6 flex flex-col" id="page-commands" style="min-height:calc(100vh - 6rem)">
+  <div class="max-w-4xl mx-auto w-full flex-1 flex flex-col">
+    <div class="mb-6">
+      <h2 class="font-headline text-5xl font-bold leading-tight">Hello, <span class="text-primary-container">Architect.</span><br>Ready to synthesize?</h2>
+      <div class="h-px w-full bg-gradient-to-r from-primary-container/40 to-transparent mt-4"></div>
+    </div>
+    <!-- Voice status -->
+    <div class="flex items-center gap-3 mb-4 p-3 bg-surface-container-low rounded-2xl border border-outline-variant/10">
+      <div id="v-wave" class="flex gap-0.5 items-end" style="height:16px;display:none!important">
+        <span class="wave-bar" style="height:4px"></span><span class="wave-bar" style="height:4px"></span><span class="wave-bar" style="height:4px"></span><span class="wave-bar" style="height:4px"></span><span class="wave-bar" style="height:4px"></span>
+      </div>
+      <span class="material-symbols-outlined text-outline text-sm" id="v-icon">mic_off</span>
+      <span id="v-stat" class="text-xs text-outline font-headline uppercase tracking-widest">Voice off — click &#127897; in topbar to enable</span>
+    </div>
+    <!-- Response box -->
+    <div id="cmd-resp" class="flex-1 min-h-32 bg-surface-container-low/50 p-6 rounded-3xl border border-outline-variant/10 mb-5 text-on-surface/90 font-body text-lg leading-relaxed">
+      <span class="text-outline text-sm">Assistant responses appear here and are spoken aloud...</span>
+    </div>
+    <!-- Quick commands -->
+    <div class="grid grid-cols-4 gap-3 mb-5">
+      <button onclick="runQuick('what tasks are pending')" class="group p-4 bg-surface-container-low rounded-2xl border border-outline-variant/5 hover:border-primary/20 transition-all text-left flex flex-col justify-between aspect-square"><span class="material-symbols-outlined text-primary group-hover:scale-110 transition-transform">assignment</span><div><p class="font-headline font-bold text-sm">Pending Tasks</p><p class="text-[10px] text-outline uppercase">Assignments</p></div></button>
+      <button onclick="runQuick('what topics are left')" class="group p-4 bg-surface-container-low rounded-2xl border border-outline-variant/5 hover:border-secondary/20 transition-all text-left flex flex-col justify-between aspect-square"><span class="material-symbols-outlined text-secondary group-hover:scale-110 transition-transform">menu_book</span><div><p class="font-headline font-bold text-sm">Topics Left</p><p class="text-[10px] text-outline uppercase">Study Plan</p></div></button>
+      <button onclick="runQuick('upcoming exams')" class="group p-4 bg-surface-container-low rounded-2xl border border-outline-variant/5 hover:border-tertiary/20 transition-all text-left flex flex-col justify-between aspect-square"><span class="material-symbols-outlined text-tertiary group-hover:scale-110 transition-transform">event</span><div><p class="font-headline font-bold text-sm">Exams</p><p class="text-[10px] text-outline uppercase">Schedule</p></div></button>
+      <button onclick="runQuick('what should I study')" class="group p-4 bg-surface-container-low rounded-2xl border border-outline-variant/5 hover:border-on-surface/20 transition-all text-left flex flex-col justify-between aspect-square"><span class="material-symbols-outlined text-white/50 group-hover:scale-110 transition-transform">auto_awesome</span><div><p class="font-headline font-bold text-sm">AI Priority</p><p class="text-[10px] text-outline uppercase">What to Study</p></div></button>
+      <button onclick="runQuick('today stats')" class="group p-4 bg-surface-container-low rounded-2xl border border-outline-variant/5 hover:border-primary/20 transition-all text-left flex flex-col justify-between aspect-square"><span class="material-symbols-outlined text-primary group-hover:scale-110 transition-transform">bar_chart</span><div><p class="font-headline font-bold text-sm">Today Stats</p><p class="text-[10px] text-outline uppercase">Daily Review</p></div></button>
+      <button onclick="runQuick('session status')" class="group p-4 bg-surface-container-low rounded-2xl border border-outline-variant/5 hover:border-secondary/20 transition-all text-left flex flex-col justify-between aspect-square"><span class="material-symbols-outlined text-secondary group-hover:scale-110 transition-transform">timer</span><div><p class="font-headline font-bold text-sm">Session</p><p class="text-[10px] text-outline uppercase">Status</p></div></button>
+      <button onclick="runQuick('motivate me')" class="group p-4 bg-surface-container-low rounded-2xl border border-outline-variant/5 hover:border-error/20 transition-all text-left flex flex-col justify-between aspect-square"><span class="material-symbols-outlined text-error group-hover:scale-110 transition-transform">bolt</span><div><p class="font-headline font-bold text-sm">Motivate</p><p class="text-[10px] text-outline uppercase">Encourage Me</p></div></button>
+      <button onclick="runQuick('help')" class="group p-4 bg-surface-container-low rounded-2xl border border-outline-variant/5 hover:border-on-surface/20 transition-all text-left flex flex-col justify-between aspect-square"><span class="material-symbols-outlined text-white/50 group-hover:scale-110 transition-transform">help</span><div><p class="font-headline font-bold text-sm">Help</p><p class="text-[10px] text-outline uppercase">Commands</p></div></button>
+    </div>
+    <!-- Input -->
+    <div class="relative group">
+      <div class="absolute -inset-1 bg-gradient-to-r from-primary/20 via-secondary/10 to-primary/20 rounded-[2rem] blur-xl opacity-20 group-focus-within:opacity-50 transition-opacity"></div>
+      <div class="relative bg-surface-container-high/90 backdrop-blur-2xl rounded-[2rem] border border-outline-variant/20 p-2 flex items-center shadow-2xl">
+        <div class="w-11 h-11 flex items-center justify-center text-outline"><span class="material-symbols-outlined">keyboard_command_key</span></div>
+        <input id="cmd-in" class="flex-1 bg-transparent border-none focus:ring-0 text-on-surface font-body text-lg placeholder:text-outline/50 px-2 outline-none" placeholder="Type a command or ask a question..." onkeydown="if(event.key==='Enter')sendCmd()"/>
+        <div class="flex items-center gap-2 pr-2">
+          <button onclick="toggleVoiceInput()" class="w-10 h-10 rounded-full hover:bg-surface-container-highest flex items-center justify-center text-outline transition-colors" title="Toggle voice"><span class="material-symbols-outlined text-xl">mic</span></button>
+          <button onclick="sendCmd()" class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-lg shadow-primary/20 hover:scale-105 transition-all"><span class="material-symbols-outlined text-xl">arrow_upward</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VOICE SETTINGS -->
+<div class="page-section px-10 py-6" id="page-voices">
+  <div class="mb-10">
+    <span class="font-label text-[#4B8CF7] uppercase tracking-[.3em] text-[10px] font-bold mb-3 block">Audio Interface</span>
+    <h2 class="font-headline text-6xl font-bold text-white tracking-tighter mb-3">Voice Settings</h2>
+    <p class="text-on-surface-variant text-base max-w-lg">Configure your assistant's voice, speed and volume. Click Preview to hear a voice, then Use to select it.</p>
+  </div>
+  <div class="grid grid-cols-12 gap-8">
+    <div class="col-span-4 space-y-5">
+      <div class="bg-surface-container-low rounded-[2rem] p-7">
+        <h4 class="font-headline font-bold text-xl mb-6 flex items-center gap-2"><span class="material-symbols-outlined text-secondary">tune</span> Audio Parameters</h4>
+        <div class="mb-7">
+          <div class="flex justify-between mb-3"><label class="text-sm font-headline font-bold uppercase tracking-widest text-on-surface-variant">Speech Speed</label><span class="text-primary font-bold" id="spd-disp">1.0x</span></div>
+          <input id="spd-sl" type="range" min="0.5" max="2.0" step="0.1" value="1.0" class="w-full h-1 bg-surface-container-highest rounded-lg appearance-none cursor-pointer accent-primary" oninput="updateSpeed(this.value)"/>
+          <div class="flex justify-between mt-2 text-[10px] text-outline uppercase font-bold tracking-tighter"><span>Slow</span><span>Normal</span><span>Fast</span></div>
+        </div>
+        <div class="mb-7">
+          <div class="flex justify-between mb-3"><label class="text-sm font-headline font-bold uppercase tracking-widest text-on-surface-variant">Volume</label><span class="text-secondary font-bold" id="vol-disp">100%</span></div>
+          <input id="vol-sl" type="range" min="0" max="100" value="100" class="w-full h-1 bg-surface-container-highest rounded-lg appearance-none cursor-pointer accent-secondary" oninput="updateVolume(this.value)"/>
+        </div>
+        <div class="mb-5">
+          <label class="text-sm font-headline font-bold uppercase tracking-widest text-on-surface-variant mb-2 block">Browser Voice</label>
+          <select id="br-voice" class="sm-inp"><option>Loading...</option></select>
+        </div>
+        <button onclick="testVoice()" class="w-full py-3 rounded-xl bg-surface-container-high text-white font-headline text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-surface-variant transition-colors border border-outline-variant/20"><span class="material-symbols-outlined text-base">play_circle</span>Test Voice</button>
+        <div class="mt-5 p-4 bg-surface-container-lowest rounded-xl">
+          <p class="text-[10px] font-headline uppercase tracking-widest text-outline mb-1">TTS Backend</p>
+          <p id="tts-st" class="text-sm font-bold text-secondary">Checking...</p>
+          <p class="text-[10px] text-outline mt-1">pyttsx3=desktop speakers | gTTS=online only</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-span-8">
+      <h3 class="font-headline text-2xl font-bold mb-5">System Voices</h3>
+      <div id="voices-grid" class="grid grid-cols-2 gap-5"><p class="text-outline text-sm col-span-2">Loading system voices...</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div class="page-section px-10 py-6" id="page-profile">
+  <div class="mb-10">
+    <span class="font-label text-secondary uppercase tracking-[.3em] text-[10px] font-bold mb-3 block">Identity Matrix</span>
+    <h2 class="font-headline text-6xl font-bold text-white tracking-tighter">Profile</h2>
+  </div>
+  <div class="grid grid-cols-12 gap-8">
+    <div class="col-span-7 space-y-7">
+      <section class="bg-surface-container-low p-9 rounded-[2rem]">
+        <h3 class="font-headline text-2xl font-bold text-white mb-7 flex items-center gap-3"><span class="material-symbols-outlined text-primary">person</span>Identity</h3>
+        <div class="grid grid-cols-2 gap-5">
+          <div><label class="text-xs font-headline font-bold uppercase tracking-widest text-outline mb-2 block">Full Name</label><input id="p-name" class="sm-inp" placeholder="Your name"></div>
+          <div><label class="text-xs font-headline font-bold uppercase tracking-widest text-outline mb-2 block">Age</label><input id="p-age" type="number" class="sm-inp" placeholder="20"></div>
+          <div><label class="text-xs font-headline font-bold uppercase tracking-widest text-outline mb-2 block">Occupation</label><input id="p-occ" class="sm-inp" placeholder="Student"></div>
+          <div><label class="text-xs font-headline font-bold uppercase tracking-widest text-outline mb-2 block">Field of Study</label><input id="p-field" class="sm-inp" placeholder="Computer Science"></div>
+          <div class="col-span-2"><label class="text-xs font-headline font-bold uppercase tracking-widest text-outline mb-2 block">Institution</label><input id="p-inst" class="sm-inp" placeholder="University name"></div>
+        </div>
+      </section>
+      <section class="bg-surface-container-low p-9 rounded-[2rem]">
+        <h3 class="font-headline text-2xl font-bold text-white mb-7 flex items-center gap-3"><span class="material-symbols-outlined text-secondary">tune</span>Preferences</h3>
+        <div class="grid grid-cols-2 gap-5">
+          <div><label class="text-xs font-headline font-bold uppercase tracking-widest text-outline mb-2 block">Study Time</label><select id="p-time" class="sm-inp"><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="evening">Evening</option><option value="night">Night</option></select></div>
+          <div><label class="text-xs font-headline font-bold uppercase tracking-widest text-outline mb-2 block">Learning Style</label><select id="p-learn" class="sm-inp"><option value="visual">Visual</option><option value="auditory">Auditory</option><option value="kinesthetic">Kinesthetic</option><option value="mixed">Mixed</option></select></div>
+          <div><label class="text-xs font-headline font-bold uppercase tracking-widest text-outline mb-2 block">Session Length (min)</label><input id="p-slen" type="number" class="sm-inp" value="50"></div>
+          <div><label class="text-xs font-headline font-bold uppercase tracking-widest text-outline mb-2 block">Daily Goal (hours)</label><input id="p-goal" type="number" class="sm-inp" value="6"></div>
+        </div>
+        <button onclick="saveProfile()" class="mt-6 px-8 py-3 rounded-xl bg-secondary text-on-secondary font-headline font-bold text-sm uppercase tracking-widest hover:shadow-[0_0_20px_rgba(66,231,151,.3)] transition-all">Save Profile</button>
+      </section>
+    </div>
+    <div class="col-span-5 space-y-5">
+      <div class="bg-primary-container p-8 rounded-[2.5rem] relative overflow-hidden h-56 flex flex-col justify-between">
+        <div class="z-10"><span class="text-[10px] font-headline font-bold uppercase tracking-widest opacity-70">Focus Mastery</span><h4 class="text-5xl font-headline font-bold mt-2" id="p-lvl">Beginner</h4></div>
+        <div class="flex justify-between items-end z-10"><div><p class="text-3xl font-headline font-bold" id="p-hrs">0</p><p class="text-[10px] uppercase font-headline font-bold opacity-70">Study Hours</p></div></div>
+        <div class="absolute -right-12 -top-12 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div class="bg-surface-container-high p-5 rounded-[2rem] border border-outline-variant/5"><span class="material-symbols-outlined text-tertiary mb-3 block" style="font-variation-settings:'FILL' 1">timer</span><p class="text-2xl font-headline font-bold text-white" id="p-avg">0m</p><p class="text-[10px] font-headline font-bold text-outline uppercase tracking-wider mt-1">Avg Session</p></div>
+        <div class="bg-surface-container-high p-5 rounded-[2rem] border border-outline-variant/5"><span class="material-symbols-outlined text-secondary mb-3 block" style="font-variation-settings:'FILL' 1">verified</span><p class="text-2xl font-headline font-bold text-white" id="p-nsess">0</p><p class="text-[10px] font-headline font-bold text-outline uppercase tracking-wider mt-1">Total Sessions</p></div>
+        <div class="bg-surface-container-high p-5 rounded-[2rem] border border-outline-variant/5 col-span-2"><p class="text-[10px] font-headline font-bold text-outline uppercase tracking-wider mb-2">Most Common Emotion</p><p class="text-2xl font-headline font-bold text-white capitalize" id="p-emo">neutral</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div class="page-section px-10 py-6" id="page-history">
+  <div class="grid grid-cols-4 gap-5 mb-9">
+    <div class="col-span-2 bg-surface-container-low p-8 rounded-3xl">
+      <span class="text-primary-fixed-dim font-headline uppercase tracking-[.2em] text-[10px] font-bold">Total Cognitive Investment</span>
+      <div class="text-6xl font-headline font-bold mt-2 text-white" id="h-hrs">0 <span class="text-2xl text-on-surface-variant ml-2">Hrs</span></div>
+    </div>
+    <div class="bg-surface-container-high p-8 rounded-3xl"><span class="text-secondary font-headline uppercase tracking-[.2em] text-[10px] font-bold">Avg. Session</span><div class="text-4xl font-headline font-bold mt-2 text-white" id="h-avg">— <span class="text-lg text-on-surface-variant ml-1 font-normal">min</span></div></div>
+    <div class="bg-surface-container-high p-8 rounded-3xl"><span class="text-tertiary font-headline uppercase tracking-[.2em] text-[10px] font-bold">Total Sessions</span><div class="text-4xl font-headline font-bold mt-2 text-white" id="h-tot">0</div></div>
+  </div>
+  <section class="bg-surface-container-low rounded-[2rem] overflow-hidden">
+    <div class="p-8"><h2 class="font-headline text-2xl font-bold">Chronological Archive</h2><p class="text-on-surface-variant text-sm mt-1">Your complete study session history.</p></div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead><tr class="border-b border-outline-variant/10">
+          <th class="px-8 py-5 text-[10px] font-headline uppercase tracking-[.2em] text-on-surface-variant font-bold">Date &amp; Time</th>
+          <th class="px-8 py-5 text-[10px] font-headline uppercase tracking-[.2em] text-on-surface-variant font-bold">Subject</th>
+          <th class="px-8 py-5 text-[10px] font-headline uppercase tracking-[.2em] text-on-surface-variant font-bold">Duration</th>
+          <th class="px-8 py-5 text-[10px] font-headline uppercase tracking-[.2em] text-on-surface-variant font-bold">Breaks</th>
+          <th class="px-8 py-5 text-[10px] font-headline uppercase tracking-[.2em] text-on-surface-variant font-bold">Tasks Done</th>
+        </tr></thead>
+        <tbody id="h-body" class="divide-y divide-outline-variant/5">
+          <tr><td colspan="5" class="px-8 py-10 text-center text-outline">No sessions recorded yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+</main>
+
+<!-- MODALS -->
+<div class="modal-bd" id="m-subj"><div class="modal-box">
+  <div class="flex justify-between items-center mb-6"><span class="text-xl font-headline font-bold">Add Subject</span><span class="cursor-pointer text-outline hover:text-error text-2xl leading-none" onclick="closeModal('m-subj')">&#10005;</span></div>
+  <div class="mb-4"><label class="text-xs font-headline font-bold uppercase tracking-widest text-outline mb-2 block">Subject Name</label><input id="n-sname" class="sm-inp" placeholder="e.g. Computer Science"></div>
+  <div class="grid grid-cols-2 gap-4 mb-6">
+    <div><label class="text-xs font-headline font-bold uppercase tracking-widest text-outline mb-2 block">Priority</label><select id="n-spri" class="sm-inp"><option value="1">Low</option><option value="2" selected>Medium</option><option value="3">High</option></select></div>
+    <div><label class="text-xs font-headline font-bold uppercase tracking-widest text-outline mb-2 block">Color</label><input id="n-scol" type="color" value="#4B8CF7" class="sm-inp" style="height:42px;padding:.3rem"></div>
+  </div>
+  <button onclick="addSubject()" class="w-full py-3 rounded-xl bg-primary text-on-primary font-headline font-bold uppercase tracking-widest hover:opacity-90 transition-all">Add Subject</button>
+</div></div>
+
+<div class="modal-bd" id="m-topic"><div class="modal-box">
+  <div class="flex justify-between items-center mb-6"><span class="text-xl font-headline font-bold">Add Topic</span><span class="cursor-pointer text-outline hover:text-error text-2xl leading-none" onclick="closeModal('m-topic')">&#10005;</span></div>
+  <div class="mb-4"><label class="text-xs font-headline font-bold uppercase tracking-widest text-outline mb-2 block">Subject</label><select id="n-tsubj" class="sm-inp"></select></div>
+  <div class="mb-4"><label class="text-xs font-headline font-bold uppercase tracking-widest text-outline mb-2 block">Topic Name</label><input id="n-tname" class="sm-inp" placeholder="e.g. Binary Trees"></div>
+  <div class="grid grid-cols-2 gap-4 mb-6">
+    <div><label class="text-xs font-headline font-bold uppercase tracking-widest text-outline mb-2 block">Difficulty</label><select id="n-tdiff" class="sm-inp"><option value="Easy">Easy</option><option value="Medium" selected>Medium</option><option value="Hard">Hard</option></select></div>
+    <div><label class="text-xs font-headline font-bold uppercase tracking-widest text-outline mb-2 block">Est. Hours</label><input id="n-thrs" type="number" value="1" min="0.5" step="0.5" class="sm-inp"></div>
+  </div>
+  <button onclick="addTopic()" class="w-full py-3 rounded-xl bg-secondary text-on-secondary font-headline font-bold uppercase tracking-widest hover:opacity-90 transition-all">Add Topic</button>
+</div></div>
+
+<div class="modal-bd" id="m-assign"><div class="modal-box">
+  <div class="flex justify-between items-center mb-6"><span class="text-xl font-headline font-bold">Add Assignment</span><span class="cursor-pointer text-outline hover:text-error text-2xl leading-none" onclick="closeModal('m-assign')">&#10005;</span></div>
+  <div class="mb-4"><label class="text-xs font-headline font-bold uppercase tracking-widest text-outline mb-2 block">Subject</label><select id="n-asubj" class="sm-inp"></select></div>
+  <div class="mb-4"><label class="text-xs font-headline font-bold uppercase tracking-widest text-outline mb-2 block">Title</label><input id="n-atitle" class="sm-inp" placeholder="e.g. Lab Report 3"></div>
+  <div class="grid grid-cols-2 gap-4 mb-4">
+    <div><label class="text-xs font-headline font-bold uppercase tracking-widest text-outline mb-2 block">Due Date</label><input id="n-adate" type="date" class="sm-inp"></div>
+    <div><label class="text-xs font-headline font-bold uppercase tracking-widest text-outline mb-2 block">Priority</label><select id="n-apri" class="sm-inp"><option value="1">Low</option><option value="2" selected>Medium</option><option value="3">High</option></select></div>
+  </div>
+  <div class="mb-6"><label class="text-xs font-headline font-bold uppercase tracking-widest text-outline mb-2 block">Description</label><input id="n-adesc" class="sm-inp" placeholder="Optional..."></div>
+  <button onclick="addAssignment()" class="w-full py-3 rounded-xl bg-tertiary text-on-tertiary font-headline font-bold uppercase tracking-widest hover:opacity-90 transition-all">Add Assignment</button>
+</div></div>
+
+<div class="modal-bd" id="m-exam"><div class="modal-box">
+  <div class="flex justify-between items-center mb-6"><span class="text-xl font-headline font-bold">Add Exam</span><span class="cursor-pointer text-outline hover:text-error text-2xl leading-none" onclick="closeModal('m-exam')">&#10005;</span></div>
+  <div class="mb-4"><label class="text-xs font-headline font-bold uppercase tracking-widest text-outline mb-2 block">Subject</label><select id="n-esubj" class="sm-inp"></select></div>
+  <div class="mb-4"><label class="text-xs font-headline font-bold uppercase tracking-widest text-outline mb-2 block">Exam Title</label><input id="n-etitle" class="sm-inp" placeholder="e.g. Mid-Term Exam"></div>
+  <div class="grid grid-cols-2 gap-4 mb-6">
+    <div><label class="text-xs font-headline font-bold uppercase tracking-widest text-outline mb-2 block">Exam Date</label><input id="n-edate" type="date" class="sm-inp"></div>
+    <div><label class="text-xs font-headline font-bold uppercase tracking-widest text-outline mb-2 block">Syllabus % Covered</label><input id="n-esyl" type="number" value="0" min="0" max="100" class="sm-inp"></div>
+  </div>
+  <button onclick="addExam()" class="w-full py-3 rounded-xl bg-error text-on-error font-headline font-bold uppercase tracking-widest hover:opacity-90 transition-all">Add Exam</button>
+</div></div>
+
+
+<!-- Focus Report Modal -->
+<div class="modal-bd" id="m-focus-report">
+  <div class="modal-box" style="width:620px;max-width:96vw">
+    <div class="flex justify-between items-center mb-6">
+      <div>
+        <p class="text-[10px] font-headline uppercase tracking-widest text-secondary mb-1">Session Complete</p>
+        <span class="text-2xl font-headline font-bold">Focus Report</span>
+      </div>
+      <span class="cursor-pointer text-outline hover:text-error text-2xl leading-none" onclick="closeModal('m-focus-report');SFX.click()">&#10005;</span>
+    </div>
+
+    <!-- Grade banner -->
+    <div id="fr-banner" class="rounded-2xl p-6 mb-6 text-center relative overflow-hidden">
+      <p class="text-[10px] font-headline uppercase tracking-widest opacity-70 mb-1">Focus Grade</p>
+      <p class="text-5xl font-headline font-bold" id="fr-grade">—</p>
+      <p class="text-sm opacity-80 mt-1" id="fr-avg">—</p>
+    </div>
+
+    <!-- Emotion breakdown -->
+    <div class="mb-6">
+      <p class="text-[10px] font-headline uppercase tracking-widest text-outline mb-3">Emotion Breakdown</p>
+      <div id="fr-breakdown" class="grid grid-cols-3 gap-3"></div>
+    </div>
+
+    <!-- Focus timeline chart -->
+    <div class="mb-6">
+      <p class="text-[10px] font-headline uppercase tracking-widest text-outline mb-3">Focus Timeline</p>
+      <div class="bg-surface-container-lowest rounded-2xl p-4" style="height:100px">
+        <canvas id="fr-chart" style="width:100%;height:100%"></canvas>
+      </div>
+    </div>
+
+    <!-- Peak windows -->
+    <div class="mb-6" id="fr-peaks-wrap">
+      <p class="text-[10px] font-headline uppercase tracking-widest text-outline mb-3">Peak Focus Windows</p>
+      <div id="fr-peaks" class="space-y-2"></div>
+    </div>
+
+    <!-- Tips -->
+    <div id="fr-tips" class="p-4 bg-surface-container-lowest rounded-2xl text-sm text-on-surface-variant leading-relaxed"></div>
+
+    <button onclick="closeModal('m-focus-report');SFX.click()" class="w-full mt-5 py-3 rounded-xl bg-secondary text-on-secondary font-headline font-bold text-sm uppercase tracking-widest hover:opacity-90 transition-all">Done</button>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+// ── SOUND EFFECTS ENGINE ──────────────────────────────────────────────
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let _actx = null;
+
+function getACtx() {
+  if (!_actx) _actx = new AudioCtx();
+  if (_actx.state === 'suspended') _actx.resume();
+  return _actx;
+}
+
+function playTone(freq=440, type='sine', dur=0.08, vol=0.12, fadeOut=true) {
+  try {
+    const ctx = getACtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = type; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    if (fadeOut) gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.start(); osc.stop(ctx.currentTime + dur);
+  } catch(e) {}
+}
+
+const SFX = {
+  click:    () => playTone(660, 'sine',     0.06, 0.10),
+  nav:      () => playTone(520, 'triangle', 0.08, 0.08),
+  success:  () => { playTone(523, 'sine', 0.08, 0.12); setTimeout(()=>playTone(784,'sine',0.1,0.1),80); },
+  delete:   () => playTone(220, 'sawtooth', 0.12, 0.08),
+  start:    () => { playTone(392,'sine',0.06,0.1); setTimeout(()=>playTone(523,'sine',0.1,0.12),70); setTimeout(()=>playTone(659,'sine',0.15,0.14),140); },
+  end:      () => { playTone(659,'sine',0.06,0.1); setTimeout(()=>playTone(523,'sine',0.08,0.1),70); setTimeout(()=>playTone(392,'sine',0.15,0.12),140); },
+  modal:    () => playTone(440, 'sine',     0.07, 0.09),
+  toast:    () => playTone(880, 'sine',     0.06, 0.07),
+  warning:  () => { playTone(330,'sawtooth',0.08,0.1); setTimeout(()=>playTone(330,'sawtooth',0.08,0.1),120); },
+  voice_on: () => { playTone(523,'sine',0.05,0.08); setTimeout(()=>playTone(659,'sine',0.07,0.1),60); },
+  emotion:  () => playTone(740, 'sine',     0.05, 0.06),
+};
+
+// Auto-attach click sound to interactive elements
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('button, a[data-page], .acad-tab, .modal-bd');
+  if (!el) return;
+  if (el.matches('[data-page]')) { SFX.nav(); return; }
+  if (el.matches('.modal-bd')) return;
+  SFX.click();
+}, { passive: true });
+
+// ── FOCUS REPORT ─────────────────────────────────────────────────────
+const EMO_COLORS = {
+  focused:'#acc7ff', happy:'#42e797', neutral:'#8c909e',
+  tired:'#f9bc45', stressed:'#ffb4ab', distracted:'#ff6b6b'
+};
+const GRADE_COLORS = {
+  'Excellent':'#42e797','Good':'#acc7ff','Fair':'#f9bc45','Needs Work':'#ffb4ab'
+};
+const FOCUS_TIPS = {
+  'Excellent': "Outstanding focus! You maintained deep concentration throughout. Keep this routine — it's working perfectly.",
+  'Good':      "Solid session. A few more focused stretches and you'll be consistently excellent. Try removing distractions during your peak hours.",
+  'Fair':      "Decent effort. Consider the Pomodoro technique: 25 min focused, 5 min break. Your tired periods suggest you may need better sleep.",
+  'Needs Work':"Your focus was frequently interrupted. Try a quieter environment, phone on silent, and shorter session blocks of 20-25 minutes."
+};
+
+async function showFocusReport() {
+  const r = await api('/api/session/focus-report');
+  if (!r.available) {
+    // Show basic completion modal if no emotion data
+    showBasicReport();
+    return;
+  }
+
+  // Grade banner
+  const grade = r.grade || 'Good';
+  const col   = GRADE_COLORS[grade] || '#acc7ff';
+  const banner = document.getElementById('fr-banner');
+  banner.style.background = col + '18';
+  banner.style.borderLeft  = `4px solid ${col}`;
+  document.getElementById('fr-grade').textContent = grade;
+  document.getElementById('fr-grade').style.color = col;
+  document.getElementById('fr-avg').textContent   = `Average focus score: ${Math.round(r.avg_focus || 0)}%`;
+
+  // Emotion breakdown
+  const freq   = r.frequency || {};
+  const total  = Object.values(freq).reduce((a,b)=>a+b, 0) || 1;
+  const breEl  = document.getElementById('fr-breakdown');
+  const emos   = Object.entries(freq).sort((a,b)=>b[1]-a[1]);
+  breEl.innerHTML = emos.map(([emo, cnt]) => {
+    const pct = Math.round(cnt/total*100);
+    const c   = EMO_COLORS[emo] || '#8c909e';
+    const icons = {focused:'🎯',happy:'😊',neutral:'😐',tired:'😴',stressed:'😰',distracted:'😵'};
+    return `<div class="bg-surface-container-lowest rounded-xl p-3 text-center">
+      <div class="text-2xl mb-1">${icons[emo]||'😐'}</div>
+      <div class="text-xs font-headline font-bold capitalize" style="color:${c}">${emo}</div>
+      <div class="text-lg font-headline font-bold text-white mt-0.5">${pct}%</div>
+      <div class="text-[10px] text-outline">${cnt} checks</div>
+    </div>`;
+  }).join('') || '<p class="text-outline text-sm col-span-3">No emotion data collected.</p>';
+
+  // Timeline chart
+  drawFocusChart(r.timeline || []);
+
+  // Peak windows
+  const peaks  = r.peak_windows || [];
+  const pkEl   = document.getElementById('fr-peaks');
+  const pkWrap = document.getElementById('fr-peaks-wrap');
+  if (peaks.length) {
+    pkEl.innerHTML = peaks.map((p, i) => {
+      const s = p.start ? p.start.slice(11,16) : '—';
+      const e = p.end   ? p.end.slice(11,16)   : '—';
+      return `<div class="flex items-center gap-3 bg-surface-container-lowest rounded-xl px-4 py-3">
+        <span class="text-secondary font-headline font-bold text-sm">Peak ${i+1}</span>
+        <span class="text-white text-sm">${s} → ${e}</span>
+        <span class="ml-auto text-[10px] text-outline font-headline uppercase">High Focus</span>
+      </div>`;
+    }).join('');
+    pkWrap.style.display = 'block';
+  } else {
+    pkWrap.style.display = 'none';
+  }
+
+  // Tips
+  document.getElementById('fr-tips').textContent = FOCUS_TIPS[grade] || FOCUS_TIPS['Good'];
+
+  openModal('m-focus-report');
+  SFX.success();
+}
+
+function drawFocusChart(timeline) {
+  const canvas = document.getElementById('fr-chart');
+  if (!canvas || !timeline.length) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width  = canvas.offsetWidth  || 540;
+  canvas.height = canvas.offsetHeight || 80;
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const scores = timeline.map(t => t.focus_score || 50);
+  const n      = scores.length;
+  if (n < 2) return;
+
+  // Draw gradient fill
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, 'rgba(172,199,255,0.3)');
+  grad.addColorStop(1, 'rgba(172,199,255,0.02)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(0, H);
+  scores.forEach((s, i) => {
+    const x = (i / (n-1)) * W;
+    const y = H - (s / 100) * H;
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+
+  // Draw line
+  ctx.strokeStyle = '#acc7ff';
+  ctx.lineWidth   = 2;
+  ctx.lineJoin    = 'round';
+  ctx.beginPath();
+  scores.forEach((s, i) => {
+    const x = (i / (n-1)) * W;
+    const y = H - (s / 100) * H;
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // Mark peaks (score >= 70)
+  ctx.fillStyle = '#42e797';
+  scores.forEach((s, i) => {
+    if (s >= 70) {
+      const x = (i / (n-1)) * W;
+      const y = H - (s / 100) * H;
+      ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI*2); ctx.fill();
+    }
+  });
+}
+
+function showBasicReport() {
+  // If no emotion data, show a simple done message
+  const banner = document.getElementById('fr-banner');
+  banner.style.background = '#acc7ff18';
+  banner.style.borderLeft = '4px solid #acc7ff';
+  document.getElementById('fr-grade').textContent = 'Done!';
+  document.getElementById('fr-grade').style.color = '#acc7ff';
+  document.getElementById('fr-avg').textContent   = 'Enable emotion detection next session for focus analytics.';
+  document.getElementById('fr-breakdown').innerHTML = '<p class="text-outline text-sm col-span-3">No emotion data — enable 👁 Emotion before starting a session.</p>';
+  document.getElementById('fr-peaks-wrap').style.display = 'none';
+  document.getElementById('fr-tips').textContent = 'Enable the emotion detector at the start of your next session to get detailed focus analytics.';
+  drawFocusChart([]);
+  openModal('m-focus-report');
+}
+
+// NAV
+function showPage(k){
+  document.querySelectorAll('.page-section').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(n=>n.classList.remove('active'));
+  const pg=document.getElementById('page-'+k);if(pg)pg.classList.add('active');
+  const lk=document.querySelector(`.nav-link[data-page="${k}"]`);if(lk)lk.classList.add('active');
+  const titles={dashboard:'Dashboard',academic:'Academic Manager',commands:'Command Center',voices:'Voice Settings',profile:'Profile',history:'Session History'};
+  document.getElementById('page-title').textContent=titles[k]||k;
+  if(k==='dashboard')refDash();if(k==='academic')refAcad();if(k==='voices')refVoices();if(k==='profile')refProfile();if(k==='history')refHistory();
+}
+document.querySelectorAll('.nav-link').forEach(l=>l.addEventListener('click',e=>{e.preventDefault();showPage(l.dataset.page);}));
+function openAcadTab(btn,pid){
+  document.querySelectorAll('.acad-tab').forEach(t=>t.classList.remove('tab-active'));
+  document.querySelectorAll('.acad-panel').forEach(p=>p.classList.add('hidden'));
+  btn.classList.add('tab-active');document.getElementById(pid).classList.remove('hidden');
+}
+function openModal(id){popSubjSels();document.getElementById(id).classList.add('open');SFX.modal();}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-bd').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+function toast(msg,color='#acc7ff'){const c=document.getElementById('toasts');const t=document.createElement('div');t.className='toast';t.style.borderLeft='3px solid '+color;t.textContent=msg;c.prepend(t);setTimeout(()=>t.remove(),3500);SFX.toast();}
+
+// HELPERS
+function fmtDur(m){if(!m||m<1)return'0m';if(m<60)return Math.round(m)+'m';const h=Math.floor(m/60),r=Math.round(m%60);return r?`${h}h ${r}m`:`${h}h`;}
+function daysUntil(d){if(!d)return 999;const n=new Date();n.setHours(0,0,0,0);const t=new Date(d);t.setHours(0,0,0,0);return Math.round((t-n)/86400000);}
+function isOD(d){return daysUntil(d)<0;}
+function fmtDate(d){return d?d.slice(0,10):'—';}
+async function api(path,method='GET',body=null){const o={method,headers:{'Content-Type':'application/json'}};if(body)o.body=JSON.stringify(body);try{const r=await fetch(path,o);return await r.json();}catch(e){console.error(path,e);return{};}}
+const logs=[];
+function addLog(msg){const t=new Date().toTimeString().slice(0,8);logs.unshift({t,msg});if(logs.length>30)logs.pop();rLog();}
+function rLog(){const el=document.getElementById('act-log');if(!el)return;if(!logs.length){el.innerHTML='<p class="text-outline text-sm">No activity yet.</p>';return;}el.innerHTML=logs.slice(0,8).map(l=>`<div class="flex gap-3 py-2 border-b border-outline-variant/10 text-sm"><span class="text-outline font-mono text-xs flex-shrink-0">${l.t}</span><span class="text-on-surface-variant">${l.msg}</span></div>`).join('');}
+
+// SESSION
+let sAct=false,sPaused=false,sMs=null,sInt=null;
+async function startSession(){const subj=document.getElementById('ss-subj').value;const r=await api('/api/session/start','POST',{subject:subj});if(r.ok){sAct=true;sPaused=false;sMs=Date.now();document.getElementById('w-start').style.display='none';document.getElementById('w-live').style.display='block';document.getElementById('s-subj').textContent=subj||'General Study';startClock();addLog('Session: '+(subj||'General'));refDash();toast('Session started!','#42e797');SFX.start();}}
+async function endSession(){if(!confirm('End session?'))return;const r=await api('/api/session/end','POST');if(r.ok){sAct=false;stopClock();document.getElementById('w-live').style.display='none';document.getElementById('w-start').style.display='block';addLog('Session ended');refDash();SFX.end();setTimeout(showFocusReport, 600);}}
+async function togglePause(){const b=document.getElementById('pause-btn');if(!sPaused){await api('/api/session/pause','POST');sPaused=true;b.textContent='&#9654; Resume';addLog('Break');toast('Break started','#f9bc45');}else{await api('/api/session/resume','POST');sPaused=false;b.textContent='&#9208; Break';addLog('Resumed');toast('Resumed','#4B8CF7');}}
+function startClock(){stopClock();sInt=setInterval(()=>{const e=Date.now()-sMs;const m=Math.floor(e/60000),s=Math.floor((e%60000)/1000);document.getElementById('s-clock').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');},1000);}
+function stopClock(){clearInterval(sInt);const el=document.getElementById('s-clock');if(el)el.textContent='00:00';}
+
+// DASHBOARD
+async function refDash(){
+  const[stats,assigns,exams,topics,subjects,allT]=await Promise.all([api('/api/today'),api('/api/assignments'),api('/api/exams'),api('/api/topics'),api('/api/subjects'),api('/api/topics')]);
+  const mins=stats.total_mins||0,sess=stats.session_count||0;
+  document.getElementById('d-time').textContent=fmtDur(mins);
+  document.getElementById('d-sess').textContent=`${sess} session${sess!==1?'s':''}`;
+  const od=assigns.filter(a=>isOD(a.due_date));
+  document.getElementById('d-asgn').textContent=assigns.length;
+  document.getElementById('d-asgn').style.color=od.length?'#ffb4ab':'#42e797';
+  document.getElementById('d-ovd').textContent=`${od.length} overdue`;
+  document.getElementById('d-ovd').style.color=od.length?'#ffb4ab':'#c2c6d5';
+  if(exams.length){const d=daysUntil(exams[0].exam_date);document.getElementById('d-exam').textContent=d<=0?'Today!':d+'d';document.getElementById('d-exam').style.color=d<=3?'#ffb4ab':d<=7?'#f9bc45':'#42e797';document.getElementById('d-exsub').textContent=exams[0].subject_name;}
+  else{document.getElementById('d-exam').textContent='—';document.getElementById('d-exsub').textContent='No exams';}
+  document.getElementById('d-tops').textContent=topics.filter(t=>!t.completed).length;
+  const cols=['#acc7ff','#42e797','#f9bc45','#ffb4ab','#4B8CF7','#02ca7e'];
+  const spEl=document.getElementById('sub-prog');
+  if(!subjects.length){spEl.innerHTML='<p class="text-outline text-sm col-span-2">No subjects yet.</p>';}
+  else{spEl.innerHTML=subjects.map((s,i)=>{const st=allT.filter(t=>t.subject_id===s.id);const dn=st.filter(t=>t.completed).length,tot=st.length;const pct=tot>0?Math.round(dn/tot*100):0;const col=s.color||cols[i%cols.length];return`<div class="space-y-2"><div class="flex justify-between items-end"><h3 class="font-headline font-bold text-lg" style="color:${col}">${s.name}</h3><span class="text-[10px] text-outline uppercase tracking-widest">${dn}/${tot} — ${pct}%</span></div><div class="w-full bg-surface-container-highest h-1.5 rounded-full overflow-hidden"><div class="h-full rounded-full transition-all duration-700" style="width:${pct}%;background:${col}"></div></div></div>`;}).join('');}
+  document.getElementById('d-exams').innerHTML=exams.slice(0,3).map(e=>{const d=daysUntil(e.exam_date);const bg=d<=3?`<span class="text-[10px] font-bold uppercase px-2 py-0.5 bg-error/10 text-error rounded">&#128293; ${d}d</span>`:d<=7?`<span class="text-[10px] font-bold uppercase px-2 py-0.5 bg-tertiary/10 text-tertiary rounded">&#9889; ${d}d</span>`:`<span class="text-[10px] font-bold uppercase px-2 py-0.5 bg-primary/10 text-primary rounded">${d}d</span>`;return`<div class="flex items-center justify-between bg-surface-container-low p-4 rounded-2xl"><div><p class="font-bold text-sm">${e.title}</p><p class="text-[10px] text-outline">${e.subject_name} · ${fmtDate(e.exam_date)}</p></div>${bg}</div>`;}).join('')||'<p class="text-outline text-sm">No upcoming exams.</p>';
+  const pend=assigns.filter(a=>!a.completed).slice(0,4);
+  document.getElementById('d-assigns').innerHTML=pend.length?pend.map(a=>{const d=daysUntil(a.due_date),od=isOD(a.due_date);const bg=od?`<span class="text-[10px] font-bold uppercase px-2 py-0.5 bg-error/10 text-error rounded">&#9888; OD</span>`:d<=2?`<span class="text-[10px] font-bold uppercase px-2 py-0.5 bg-tertiary/10 text-tertiary rounded">${d}d</span>`:`<span class="text-[10px] font-bold uppercase px-2 py-0.5 bg-primary/10 text-primary rounded">${d}d</span>`;return`<div class="flex items-center justify-between bg-surface-container-low p-4 rounded-2xl${od?' border-l-2 border-error':''}"><div><p class="font-bold text-sm">${a.title}</p><p class="text-[10px] text-outline">${a.subject_name}</p></div>${bg}</div>`;}).join(''):'<div class="p-4 bg-secondary/10 border border-secondary/20 rounded-2xl text-secondary text-sm font-bold">&#10003; All Clear!</div>';
+  const sug=await api('/api/suggestion');const ab=document.getElementById('ai-box');
+  if(sug.message){ab.classList.remove('hidden');ab.style.borderLeftColor=sug.priority>=4?'#ffb4ab':'#acc7ff';ab.style.background=sug.priority>=4?'rgba(255,180,171,.08)':'rgba(172,199,255,.08)';document.getElementById('sug-text').textContent=sug.message;}
+  const sel=document.getElementById('ss-subj');if(sel)sel.innerHTML='<option value="">General Study</option>'+subjects.map(s=>`<option value="${s.name}">${s.name}</option>`).join('');
+}
+
+// ACADEMIC
+async function refAcad(){
+  const[topics,assigns,exams,subjects]=await Promise.all([api('/api/topics'),api('/api/assignments?all=true'),api('/api/exams?all=true'),api('/api/subjects')]);
+  document.getElementById('at-topics').innerHTML=topics.length?topics.map(t=>{const diff=t.difficulty===3?`<span class="text-[10px] font-bold uppercase px-2 py-0.5 bg-error/10 text-error rounded">Hard</span>`:t.difficulty===2?`<span class="text-[10px] font-bold uppercase px-2 py-0.5 bg-tertiary/10 text-tertiary rounded">Medium</span>`:`<span class="text-[10px] font-bold uppercase px-2 py-0.5 bg-secondary/10 text-secondary rounded">Easy</span>`;const dn=t.completed?`<span class="text-[10px] font-bold uppercase px-2 py-0.5 bg-secondary/10 text-secondary rounded">&#10003; Done</span>`:'';return`<div class="bg-surface-container-low p-5 rounded-2xl flex items-center justify-between${t.completed?' opacity-60':''}"><div class="flex items-center gap-4"><div class="w-1.5 h-10 rounded-full ${t.completed?'bg-secondary/30':'bg-secondary'}"></div><div><p class="text-[10px] uppercase tracking-widest text-secondary font-bold mb-0.5">${t.subject_name}</p><h4 class="font-headline text-lg font-bold text-white">${t.name}</h4><p class="text-xs text-outline mt-0.5">~${t.estimated_hours}h</p></div></div><div class="flex items-center gap-2">${diff} ${dn}${!t.completed?`<button onclick="cTopic(${t.id})" class="w-8 h-8 rounded-full bg-secondary/10 text-secondary hover:bg-secondary hover:text-on-secondary flex items-center justify-center transition-all text-sm font-bold" title="Complete">&#10003;</button>`:''}<button onclick="dTopic(${t.id})" class="w-8 h-8 rounded-full bg-error/10 text-error hover:bg-error hover:text-white flex items-center justify-center transition-all text-sm font-bold" title="Delete">&#10005;</button></div></div>`;}).join(''):'<p class="text-outline">No topics yet.</p>';
+  document.getElementById('at-assigns').innerHTML=assigns.length?assigns.map(a=>{const d=daysUntil(a.due_date),od=isOD(a.due_date)&&!a.completed;const bg=a.completed?`<span class="text-[10px] font-bold uppercase px-2 py-0.5 bg-secondary/10 text-secondary rounded">&#10003; Done</span>`:od?`<span class="text-[10px] font-bold uppercase px-2 py-0.5 bg-error/10 text-error rounded">Overdue</span>`:d<=2?`<span class="text-[10px] font-bold uppercase px-2 py-0.5 bg-tertiary/10 text-tertiary rounded">${d}d</span>`:`<span class="text-[10px] font-bold uppercase px-2 py-0.5 bg-primary/10 text-primary rounded">${d}d</span>`;return`<div class="bg-surface-container-low p-5 rounded-2xl flex items-center justify-between${od?' border-l-2 border-error':''}"><div><p class="text-[10px] uppercase tracking-widest text-outline font-bold mb-0.5">${a.subject_name}</p><h4 class="font-headline text-lg font-bold text-white">${a.title}</h4><p class="text-xs text-outline mt-0.5">Due: ${fmtDate(a.due_date)} · P${a.priority}</p>${a.description?`<p class="text-xs text-outline-variant mt-0.5">${a.description}</p>`:''}</div><div class="flex items-center gap-2">${bg}${!a.completed?`<button onclick="cAssign(${a.id})" class="w-8 h-8 rounded-full bg-secondary/10 text-secondary hover:bg-secondary hover:text-on-secondary flex items-center justify-center transition-all text-sm font-bold" title="Done">&#10003;</button>`:''}<button onclick="dAssign(${a.id})" class="w-8 h-8 rounded-full bg-error/10 text-error hover:bg-error hover:text-white flex items-center justify-center transition-all text-sm font-bold" title="Delete">&#10005;</button></div></div>`;}).join(''):'<p class="text-outline">No assignments.</p>';
+  document.getElementById('at-exams').innerHTML=exams.length?exams.map(e=>{const d=daysUntil(e.exam_date);const bg=d<=3?`<span class="text-[10px] font-bold uppercase px-2 py-0.5 bg-error/10 text-error rounded">&#128293; ${d}d</span>`:d<=7?`<span class="text-[10px] font-bold uppercase px-2 py-0.5 bg-tertiary/10 text-tertiary rounded">&#9889; ${d}d</span>`:`<span class="text-[10px] font-bold uppercase px-2 py-0.5 bg-primary/10 text-primary rounded">${d}d</span>`;return`<div class="bg-surface-container-low p-5 rounded-2xl flex items-center justify-between"><div><p class="text-[10px] uppercase tracking-widest text-outline font-bold mb-0.5">${e.subject_name}</p><h4 class="font-headline text-lg font-bold text-white">${e.title}</h4><p class="text-xs text-outline mt-0.5">${fmtDate(e.exam_date)} · ${e.syllabus_covered||0}% covered</p></div><div class="flex items-center gap-2">${bg}<button onclick="dExam(${e.id})" class="w-8 h-8 rounded-full bg-error/10 text-error hover:bg-error hover:text-white flex items-center justify-center transition-all text-sm font-bold" title="Delete">&#10005;</button></div></div>`;}).join(''):'<p class="text-outline">No exams.</p>';
+  document.getElementById('at-subjs').innerHTML=subjects.length?subjects.map(s=>`<div class="bg-surface-container-low p-5 rounded-2xl flex items-center justify-between"><div class="flex items-center gap-4"><div class="w-3 h-3 rounded-full flex-shrink-0" style="background:${s.color||'#4B8CF7'}"></div><div><h4 class="font-headline text-lg font-bold text-white">${s.name}</h4><p class="text-xs text-outline">Priority: ${s.priority}</p></div></div><button onclick="dSubject(${s.id})" class="w-8 h-8 rounded-full bg-error/10 text-error hover:bg-error hover:text-white flex items-center justify-center transition-all text-sm font-bold" title="Delete Subject">&#10005;</button></div>`).join(''):'<p class="text-outline">No subjects.</p>';
+}
+async function popSubjSels(){const subjects=await api('/api/subjects');const opts=subjects.map(s=>`<option value="${s.name}">${s.name}</option>`).join('');['n-tsubj','n-asubj','n-esubj'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=opts||'<option value="">Add a subject first</option>';});}
+async function addSubject(){const name=document.getElementById('n-sname').value.trim();if(!name)return toast('Name required','#ffb4ab');const r=await api('/api/subjects','POST',{name,priority:parseInt(document.getElementById('n-spri').value),color:document.getElementById('n-scol').value});if(r.ok){toast('Subject added!','#42e797');closeModal('m-subj');document.getElementById('n-sname').value='';refAcad();refDash();addLog('Subject: '+name);}}
+async function addTopic(){const sn=document.getElementById('n-tsubj').value,n=document.getElementById('n-tname').value.trim();if(!n||!sn)return toast('All fields required','#ffb4ab');const r=await api('/api/topics','POST',{subject_name:sn,name:n,difficulty:document.getElementById('n-tdiff').value,estimated_hours:parseFloat(document.getElementById('n-thrs').value)});if(r.ok){toast('Topic added!','#42e797');closeModal('m-topic');document.getElementById('n-tname').value='';refAcad();refDash();addLog('Topic: '+n);}}
+async function addAssignment(){const sn=document.getElementById('n-asubj').value,title=document.getElementById('n-atitle').value.trim(),due=document.getElementById('n-adate').value;if(!title||!sn||!due)return toast('Subject, title and date required','#ffb4ab');const r=await api('/api/assignments','POST',{subject_name:sn,title,due_date:due,priority:parseInt(document.getElementById('n-apri').value),description:document.getElementById('n-adesc').value});if(r.ok){toast('Assignment added!','#f9bc45');closeModal('m-assign');document.getElementById('n-atitle').value='';refAcad();refDash();addLog('Assignment: '+title);}}
+async function addExam(){const sn=document.getElementById('n-esubj').value,title=document.getElementById('n-etitle').value.trim(),date=document.getElementById('n-edate').value;if(!title||!sn||!date)return toast('All fields required','#ffb4ab');const r=await api('/api/exams','POST',{subject_name:sn,title,exam_date:date,syllabus_covered:parseFloat(document.getElementById('n-esyl').value)||0});if(r.ok){toast('Exam added!','#ffb4ab');closeModal('m-exam');document.getElementById('n-etitle').value='';refAcad();refDash();addLog('Exam: '+title);}}
+async function cTopic(id){await api(`/api/topics/${id}/complete`,'POST');refAcad();refDash();toast('Topic complete!','#42e797');addLog('Topic completed');SFX.success();}
+async function cAssign(id){await api(`/api/assignments/${id}/complete`,'POST');refAcad();refDash();toast('Assignment done!','#42e797');addLog('Assignment done');SFX.success();}
+async function dTopic(id){if(!confirm('Delete this topic?'))return;await api(`/api/topics/${id}`,'DELETE');refAcad();refDash();toast('Topic deleted','#ffb4ab');addLog('Topic deleted');SFX.delete();}
+async function dAssign(id){if(!confirm('Delete this assignment?'))return;await api(`/api/assignments/${id}`,'DELETE');refAcad();refDash();toast('Deleted','#ffb4ab');addLog('Assignment deleted');SFX.delete();}
+async function dExam(id){if(!confirm('Delete this exam?'))return;await api(`/api/exams/${id}`,'DELETE');refAcad();refDash();toast('Deleted','#ffb4ab');addLog('Exam deleted');SFX.delete();}
+async function dSubject(id){if(!confirm('Delete this subject and ALL its data?'))return;await api(`/api/subjects/${id}`,'DELETE');refAcad();refDash();toast('Subject deleted','#ffb4ab');addLog('Subject deleted');SFX.delete();}
+async function seedData(){await api('/api/academic/seed','POST');refAcad();refDash();toast('Demo data loaded!','#42e797');addLog('Demo data loaded');}
+
+// COMMANDS
+async function sendCmd(){const t=document.getElementById('cmd-in').value.trim();if(!t)return;await runQuick(t);document.getElementById('cmd-in').value='';}
+async function runQuick(text){
+  const box=document.getElementById('cmd-resp');
+  box.innerHTML=`<div class="flex items-center gap-3"><div class="flex gap-0.5 items-end" style="height:16px"><span class="wave-bar" style="height:4px"></span><span class="wave-bar" style="height:4px"></span><span class="wave-bar" style="height:4px"></span><span class="wave-bar" style="height:4px"></span><span class="wave-bar" style="height:4px"></span></div><span class="text-secondary text-sm font-headline uppercase tracking-widest">Processing...</span></div>`;
+  const r=await api('/api/command','POST',{text});
+  const resp=r.response||'I could not process that.';
+  box.innerHTML=`<div class="text-[10px] font-headline uppercase tracking-widest text-outline mb-3">&#9675; StudyMind AI</div><p class="text-on-surface/90">${resp}</p>`;
+  speakBr(resp);addLog('CMD: '+text);
+}
+
+// VOICE OUTPUT
+function speakBr(text){if(!text||!window.speechSynthesis)return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=parseFloat(localStorage.getItem('sm_rate')||'1');u.volume=parseFloat(localStorage.getItem('sm_vol')||'1');const vn=localStorage.getItem('sm_vname');if(vn){const v=window.speechSynthesis.getVoices().find(v=>v.name===vn);if(v)u.voice=v;}window.speechSynthesis.speak(u);}
+async function speakAll(text){speakBr(text);try{await fetch('/api/speak',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});}catch(e){}}
+
+// VOICE INPUT
+let rec=null,vOn=false;
+function initRec(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('Voice input requires Chrome or Edge.');return false;}rec=new SR();rec.continuous=false;rec.interimResults=false;rec.lang='en-US';rec.onresult=async(e)=>{const text=e.results[0][0].transcript;setVStat('Heard: '+text,true);document.getElementById('cmd-in').value=text;await runQuick(text);if(vOn)setTimeout(()=>{try{rec.start();}catch(e){}},800);};rec.onerror=(e)=>{if(vOn&&e.error!=='aborted')setTimeout(()=>{try{rec.start();}catch(e){}},1200);};rec.onend=()=>{if(vOn)setTimeout(()=>{try{rec.start();}catch(e){}},400);};return true;}
+function toggleVoiceInput(){const btn=document.getElementById('voice-toggle-btn');if(!vOn){if(!rec&&!initRec())return;vOn=true;try{rec.start();}catch(e){}btn.style.background='#42e797';btn.style.color='#003920';btn.textContent='&#127897; Listening...';setVStat('Listening — speak a command',true);speakBr("Voice activated. I'm listening.");addLog('Voice ON');SFX.voice_on();}else{vOn=false;try{rec.stop();}catch(e){}btn.style.background='';btn.style.color='#acc7ff';btn.textContent='&#127897; Voice';setVStat('Voice off',false);speakBr('Voice deactivated.');addLog('Voice OFF');}}
+function setVStat(msg,active){const t=document.getElementById('v-stat');const w=document.getElementById('v-wave');const ic=document.getElementById('v-icon');if(t)t.textContent=msg;if(w)w.style.display=active?'flex':'none';if(ic)ic.textContent=active?'mic':'mic_off';}
+
+// EMOTION
+let emoInt=null;
+const EMO_ICONS={happy:'&#128522;',neutral:'&#128528;',tired:'&#128564;',stressed:'&#128560;',focused:'&#127919;',distracted:'&#128565;'};
+async function toggleEmotion(){const btn=document.getElementById('emotion-toggle-btn');const st=await api('/api/emotion/status');if(!st.running){await api('/api/emotion/start','POST');btn.style.background='#42e797';btn.style.color='#003920';btn.textContent='&#128065; ON';emoInt=setInterval(async()=>{const es=await api('/api/emotion/status');if(es.emotion)updEmo(es.emotion,es.confidence);},5000);speakBr('Emotion detection active.');addLog('Emotion ON');toast('Emotion detection ON','#42e797');SFX.emotion();}else{await api('/api/emotion/stop','POST');clearInterval(emoInt);btn.style.background='';btn.style.color='';btn.textContent='&#128065; Emotion';speakBr('Emotion detection stopped.');addLog('Emotion OFF');toast('Emotion detection OFF','#f9bc45');}}
+function updEmo(emo,conf){document.getElementById('ei').innerHTML=EMO_ICONS[emo]||'&#128528;';document.getElementById('el').textContent=emo||'neutral';document.getElementById('ec').textContent=conf?Math.round(conf*100)+'%':'';}
+
+// VOICE SETTINGS
+async function refVoices(){
+  const[voices,current]=await Promise.all([api('/api/voices'),api('/api/voices/current')]);
+  document.getElementById('tts-st').textContent=(current&&current.id)?'&#10003; pyttsx3 active (desktop speakers)':'&#9888; gTTS fallback (browser only)';
+  const grid=document.getElementById('voices-grid');
+  if(!voices||!voices.length){grid.innerHTML='<p class="text-outline col-span-2">No system voices found. Install voice packs in OS settings.</p>';return;}
+  grid.innerHTML=voices.map(v=>`<div class="bg-surface-container-high ring-1 ${v.id===current?.id?'ring-secondary/40':'ring-outline-variant/10'} rounded-[2rem] p-6 group hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,.5)] transition-all"><div class="flex justify-between items-start mb-4"><div class="w-12 h-12 rounded-2xl bg-${v.id===current?.id?'secondary':'primary'}/10 flex items-center justify-center"><span class="material-symbols-outlined text-${v.id===current?.id?'secondary':'primary'} text-2xl">record_voice_over</span></div>${v.id===current?.id?'<span class="bg-secondary text-on-secondary px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest">Active</span>':''}</div><h5 class="text-xl font-headline font-bold mb-1">${v.short_name||v.name}</h5><p class="text-on-surface-variant text-xs mb-4">${v.gender} · ${v.lang||'en'}</p><div class="flex gap-3"><button onclick="prevVoice('${v.id}')" class="flex-1 py-2.5 rounded-xl bg-surface-container-highest text-white font-headline text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-surface-variant transition-colors"><span class="material-symbols-outlined text-base">play_circle</span>Preview</button><button onclick="selVoice('${v.id}')" class="${v.id===current?.id?'opacity-50 cursor-not-allowed bg-secondary text-on-secondary':'bg-primary text-on-primary hover:shadow-[0_0_20px_rgba(78,143,250,.3)]'} flex-1 py-2.5 rounded-xl font-headline text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 transition-all">${v.id===current?.id?'Current':'Use'}</button></div></div>`).join('');
+}
+async function selVoice(id){await api('/api/voices/set','POST',{voice_id:id});await speakAll('Voice updated. This is how I sound.');toast('Voice changed!','#acc7ff');refVoices();addLog('Voice changed');}
+async function prevVoice(id){await api('/api/voices/preview','POST',{voice_id:id});toast('Previewing...','#acc7ff');}
+function testVoice(){speakBr('Hello! This is your StudyMind assistant. I am ready to help you study.');}
+function updateSpeed(v){document.getElementById('spd-disp').textContent=parseFloat(v).toFixed(1)+'x';localStorage.setItem('sm_rate',v);clearTimeout(window._st);window._st=setTimeout(()=>api('/api/voices/settings','POST',{rate:Math.round(parseFloat(v)*160)}),500);}
+function updateVolume(v){document.getElementById('vol-disp').textContent=v+'%';localStorage.setItem('sm_vol',parseFloat(v)/100);clearTimeout(window._vt);window._vt=setTimeout(()=>api('/api/voices/settings','POST',{volume:parseFloat(v)/100}),500);}
+function popBrVoices(){const sel=document.getElementById('br-voice');if(!sel)return;const vs=window.speechSynthesis.getVoices();if(!vs.length)return;sel.innerHTML=vs.map(v=>`<option value="${v.name}">${v.name} (${v.lang})</option>`).join('');const saved=localStorage.getItem('sm_vname');if(saved)sel.value=saved;sel.onchange=()=>{localStorage.setItem('sm_vname',sel.value);speakBr('This is how I sound.');};}
+window.speechSynthesis.onvoiceschanged=popBrVoices;setTimeout(popBrVoices,700);
+
+// PROFILE
+async function refProfile(){const p=await api('/api/profile');document.getElementById('p-name').value=p.name||'';document.getElementById('p-age').value=p.age||20;document.getElementById('p-occ').value=p.occupation||'';document.getElementById('p-field').value=p.field_of_study||'';document.getElementById('p-inst').value=p.institution||'';const pf=p.preferences||{};document.getElementById('p-time').value=pf.preferred_study_time||'morning';document.getElementById('p-learn').value=p.learning_style||'mixed';document.getElementById('p-slen').value=pf.session_length_minutes||50;document.getElementById('p-goal').value=pf.daily_study_goal_hours||6;const a=p.adaptive||{};const hrs=parseFloat(a.total_study_hours||0);document.getElementById('p-hrs').textContent=hrs.toFixed(1);document.getElementById('p-avg').textContent=Math.round(a.avg_session_duration||0)+'m';document.getElementById('p-nsess').textContent=a.total_sessions||0;document.getElementById('p-emo').textContent=a.common_emotion||'neutral';document.getElementById('p-lvl').textContent=hrs>=100?'Elite':hrs>=50?'Advanced':hrs>=20?'Intermediate':'Beginner';}
+async function saveProfile(){const r=await api('/api/profile','POST',{name:document.getElementById('p-name').value,age:parseInt(document.getElementById('p-age').value)||20,occupation:document.getElementById('p-occ').value,field_of_study:document.getElementById('p-field').value,institution:document.getElementById('p-inst').value,learning_style:document.getElementById('p-learn').value,preferences:{preferred_study_time:document.getElementById('p-time').value,session_length_minutes:parseInt(document.getElementById('p-slen').value)||50,daily_study_goal_hours:parseInt(document.getElementById('p-goal').value)||6}});if(r.ok){toast('Profile saved!','#42e797');addLog('Profile updated');speakBr('Profile saved.');}}
+
+// HISTORY
+async function refHistory(){const h=await api('/api/session/history');if(!h||!h.length){document.getElementById('h-body').innerHTML='<tr><td colspan="5" class="px-8 py-10 text-center text-outline">No sessions yet.</td></tr>';return;}const tm=h.reduce((s,x)=>s+(x.duration_minutes||0),0),avg=tm/h.length;document.getElementById('h-hrs').innerHTML=`${(tm/60).toFixed(1)} <span class="text-2xl text-on-surface-variant ml-2">Hrs</span>`;document.getElementById('h-avg').innerHTML=`${Math.round(avg)} <span class="text-lg text-on-surface-variant ml-1 font-normal">min</span>`;document.getElementById('h-tot').textContent=h.length;document.getElementById('h-body').innerHTML=h.map(s=>`<tr class="group hover:bg-surface-container-high transition-colors cursor-pointer"><td class="px-8 py-5 text-white font-medium">${s.start_time?s.start_time.slice(0,16).replace('T',' '):'—'}</td><td class="px-8 py-5 text-on-surface-variant">${s.subject||'General'}</td><td class="px-8 py-5 text-white font-headline">${fmtDur(s.duration_minutes)}</td><td class="px-8 py-5 text-on-surface-variant">${s.break_count||0}</td><td class="px-8 py-5"><span class="inline-block px-2 py-0.5 bg-secondary/10 text-secondary text-[10px] font-bold rounded uppercase">${s.tasks_completed||0} Tasks</span></td></tr>`).join('');}
+
+// INIT
+showPage('dashboard');
+setInterval(async()=>{if(sAct){const s=await api('/api/session/status');if(!s.active&&sAct){sAct=false;stopClock();document.getElementById('w-live').style.display='none';document.getElementById('w-start').style.display='block';}}},10000);
+setInterval(async()=>{if(sAct){const s=await api('/api/suggestion');if(s.message){const ab=document.getElementById('ai-box');ab.classList.remove('hidden');document.getElementById('sug-text').textContent=s.message;}}},60000);
+</script>
+</body>
+</html>

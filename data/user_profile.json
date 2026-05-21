@@ -1,0 +1,41 @@
+{
+  "name": "Eshitha Biswas",
+  "age": 19,
+  "occupation": "Student",
+  "field_of_study": "Computer Science",
+  "institution": "UEM",
+  "preferences": {
+    "preferred_study_time": "morning",
+    "session_length_minutes": 90,
+    "break_length_minutes": 10,
+    "daily_study_goal_hours": 6,
+    "tts_speed": "normal",
+    "voice_feedback": true,
+    "emotion_detection": true,
+    "notification_frequency": "medium"
+  },
+  "learning_style": "mixed",
+  "weak_subjects": [],
+  "strong_subjects": [],
+  "created_at": "2026-04-03T19:12:41.456866",
+  "last_updated": "2026-05-21T11:38:28.148372",
+  "adaptive": {
+    "avg_productive_hour": 10,
+    "avg_session_duration": 1.1,
+    "common_emotion": "stressed",
+    "break_compliance_rate": 0.7,
+    "total_sessions": 1,
+    "total_study_hours": 0.02,
+    "emotion_freq": {
+      "focused": 4,
+      "stressed": 7,
+      "neutral": 7,
+      "happy": 1
+    }
+  },
+  "tts_settings": {
+    "rate": 160,
+    "volume": 1.0,
+    "voice_id": "HKEY_LOCAL_MACHINESOFTWAREMicrosoftSpeechVoicesTokensTTS_MS_EN-US_ZIRA_11.0"
+  }
+}

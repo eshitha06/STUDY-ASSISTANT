@@ -1,0 +1,41 @@
+# StudyMind AI Assistant - Requirements
+# Install with: pip install -r requirements.txt
+
+# ─── Core ─────────────────────────────────────────────────────────────
+streamlit>=1.32.0
+
+# ─── Voice Processing ─────────────────────────────────────────────────
+# Speech-to-Text
+SpeechRecognition>=3.10.0
+pyaudio>=0.2.13        # Microphone input (may need portaudio: brew install portaudio / apt install portaudio19-dev)
+
+# Text-to-Speech (choose one or both - pyttsx3 preferred for offline use)
+pyttsx3>=2.90          # Offline TTS, works on Windows/Mac/Linux
+gTTS>=2.5.0            # Google TTS fallback (requires internet)
+
+# ─── Computer Vision / Emotion Detection ──────────────────────────────
+# Option A: DeepFace (recommended, more accurate)
+deepface>=0.0.79
+tf-keras>=2.16.0       # Required by newer DeepFace versions
+
+# Option B: MediaPipe (lighter, runs on low-end devices)
+mediapipe>=0.10.0
+opencv-python>=4.9.0
+
+# ─── Data & Storage ───────────────────────────────────────────────────
+# SQLite is built-in to Python, no install needed
+
+# ─── Utilities ────────────────────────────────────────────────────────
+numpy>=1.24.0
+
+# ─── Optional: Wake Word Detection (Phase 9) ──────────────────────────
+# pvporcupine          # Picovoice wake word (requires API key)
+# openwakeword>=0.5.0  # Open-source alternative
+
+# ─── Optional: Improved TTS ───────────────────────────────────────────
+# elevenlabs           # High-quality neural TTS (API key required)
+
+# ─── Platform Notes ───────────────────────────────────────────────────
+# macOS:  brew install portaudio
+# Ubuntu: sudo apt install portaudio19-dev python3-pyaudio espeak
+# Windows: PyAudio wheel: pip install pipwin && pipwin install pyaudio

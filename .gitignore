@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+studymind_env/
+.env
+log.txt
+.vscode/
